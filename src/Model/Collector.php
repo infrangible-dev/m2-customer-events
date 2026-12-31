@@ -11,11 +11,14 @@ declare(strict_types=1);
 namespace Infrangible\CustomerEvents\Model;
 
 use Exception;
+use FeWeDev\Base\Variables;
 use Magento\Customer\Api\CustomerRepositoryInterface;
 use Magento\Customer\Api\Data\CustomerInterface;
+use Magento\Customer\Model\Customer;
 use Magento\Customer\Model\CustomerRegistry;
 use Magento\Framework\Event\ManagerInterface;
 use Psr\Log\LoggerInterface;
+use WeakMap;
 
 /**
  * Collects the changed customers of a request and dispatches one event for each of them.
@@ -47,17 +50,26 @@ class Collector
     private array $deletedCustomers = [];
 
     /**
+     * @var WeakMap
+     * @phpstan-var WeakMap<Customer, true> new customers who are not saved yet
+     */
+    private WeakMap $newCustomers;
+
+    /**
      * @param ManagerInterface $eventManager
      * @param CustomerRepositoryInterface $customerRepository
      * @param CustomerRegistry $customerRegistry
+     * @param Variables $variables
      * @param LoggerInterface $logging
      */
     public function __construct(
         protected ManagerInterface $eventManager,
         protected CustomerRepositoryInterface $customerRepository,
         protected CustomerRegistry $customerRegistry,
+        protected Variables $variables,
         protected LoggerInterface $logging
     ) {
+        $this->newCustomers = new WeakMap();
     }
 
     /**
@@ -83,15 +95,35 @@ class Collector
     }
 
     /**
-     * Adds a created customer.
+     * Notes a new customer who is about to be saved.
      *
-     * @param int $customerId
+     * @param Customer $customer
      *
      * @return void
      */
-    public function addCreated(int $customerId): void
+    public function addNew(Customer $customer): void
     {
-        $this->add($customerId, self::EVENT_CREATED);
+        $this->newCustomers[ $customer ] = true;
+    }
+
+    /**
+     * Adds a customer that was created or changed.
+     *
+     * @param Customer $customer
+     *
+     * @return void
+     */
+    public function addSaved(Customer $customer): void
+    {
+        $customerId = $this->variables->intValue($customer->getId());
+
+        if (isset($this->newCustomers[ $customer ])) {
+            unset($this->newCustomers[ $customer ]);
+
+            $this->add($customerId, self::EVENT_CREATED);
+        } else {
+            $this->addUpdated($customerId);
+        }
     }
 
     /**

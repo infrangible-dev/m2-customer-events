@@ -10,9 +10,11 @@ declare(strict_types=1);
 
 namespace Infrangible\CustomerEvents\Test\Unit\Model;
 
+use FeWeDev\Base\Variables;
 use Infrangible\CustomerEvents\Model\Collector;
 use Magento\Customer\Api\CustomerRepositoryInterface;
 use Magento\Customer\Api\Data\CustomerInterface;
+use Magento\Customer\Model\Customer;
 use Magento\Customer\Model\CustomerRegistry;
 use Magento\Framework\Event\ManagerInterface;
 use PHPUnit\Framework\TestCase;
@@ -42,8 +44,7 @@ class CollectorTest extends TestCase
         $collector = $this->createCollector($this->createEventManager());
 
         $collector->start();
-        $collector->addCreated(1);
-        $collector->addUpdated(1);
+        $this->saveNewCustomer($collector);
         $collector->addUpdated(2);
         $collector->addUpdated(2);
         $collector->addUpdated(3);
@@ -70,8 +71,7 @@ class CollectorTest extends TestCase
     {
         $collector = $this->createCollector($this->createEventManager());
 
-        $collector->addCreated(1);
-        $collector->addUpdated(1);
+        $this->saveNewCustomer($collector);
 
         $this->assertSame(['infrangible_customer_created 1', 'infrangible_customer_updated 1'], $this->events);
     }
@@ -132,6 +132,23 @@ class CollectorTest extends TestCase
     }
 
     /**
+     * Saves a new customer with the ID 1 two times.
+     *
+     * @param Collector $collector
+     *
+     * @return void
+     */
+    private function saveNewCustomer(Collector $collector): void
+    {
+        $customer = $this->createStub(Customer::class);
+        $customer->method('getId')->willReturn(1);
+
+        $collector->addNew($customer);
+        $collector->addSaved($customer);
+        $collector->addSaved($customer);
+    }
+
+    /**
      * Creates the collector.
      *
      * @param ManagerInterface $eventManager
@@ -147,6 +164,7 @@ class CollectorTest extends TestCase
             $eventManager,
             $customerRepository,
             $this->createStub(CustomerRegistry::class),
+            new Variables(),
             $this->createStub(LoggerInterface::class)
         );
     }

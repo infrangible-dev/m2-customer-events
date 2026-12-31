@@ -1,0 +1,45 @@
+{
+    "name": "infrangible/m2-customer-events",
+    "description": "Dispatches one event per request when a customer was created, changed or deleted, for connections to other systems.",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": "MIT",
+    "keywords": [
+        "Magento",
+        "Magento 2",
+        "Adobe Commerce",
+        "Customer events",
+        "Customer synchronization",
+        "CRM",
+        "ERP",
+        "Developer"
+    ],
+    "homepage": "https://www.infrangible.dev/modules/customer-events",
+    "authors": [
+        {
+            "name": "Andreas Knollmann",
+            "email": "a.knollmann@seak.dev",
+            "homepage": "https://www.seak.dev",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": ">=8.1",
+        "fewedev/base": "~2.4.3",
+        "infrangible/m2-foundation": "~3.0.3",
+        "magento/framework": "~103.0.6",
+        "magento/module-customer": "~103.0.6",
+        "psr/log": "~2.0.0||~3.0.0"
+    },
+    "autoload": {
+        "files": [
+            "src/registration.php"
+        ],
+        "psr-4": {
+            "Infrangible\\CustomerEvents\\": "src"
+        }
+    },
+    "require-dev": {
+        "infrangible/phpstan-magento": "~1.2.0"
+    }
+}

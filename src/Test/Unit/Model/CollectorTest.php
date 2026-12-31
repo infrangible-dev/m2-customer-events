@@ -30,6 +30,9 @@ class CollectorTest extends TestCase
      */
     private array $events = [];
 
+    /** @var Collector|null */
+    private ?Collector $collector = null;
+
     /**
      * Every customer has one event at the end of the request.
      *
@@ -105,20 +108,15 @@ class CollectorTest extends TestCase
      */
     public function testSaveInObserver(): void
     {
-        $collector = null;
-
         $eventManager = $this->createMock(ManagerInterface::class);
         $eventManager->expects($this->once())->method('dispatch')->willReturnCallback(
-            static function () use (&$collector): void {
-                if ($collector instanceof Collector) {
-                    $collector->addUpdated(1);
-                }
+            function (): void {
+                $this->collector?->addUpdated(1);
             }
         );
 
-        $collector = $this->createCollector($eventManager);
-
-        $collector->addUpdated(1);
+        $this->collector = $this->createCollector($eventManager);
+        $this->collector->addUpdated(1);
     }
 
     /**

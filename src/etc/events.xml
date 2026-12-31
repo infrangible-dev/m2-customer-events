@@ -15,6 +15,9 @@
     <event name="customer_delete_commit_after">
         <observer name="infrangible_customer_events" instance="Infrangible\CustomerEvents\Observer\CustomerDeleteCommitAfter"/>
     </event>
+    <event name="customer_save_before">
+        <observer name="infrangible_customer_events" instance="Infrangible\CustomerEvents\Observer\CustomerSaveBefore"/>
+    </event>
     <event name="customer_save_commit_after">
         <observer name="infrangible_customer_events" instance="Infrangible\CustomerEvents\Observer\CustomerSaveCommitAfter"/>
     </event>

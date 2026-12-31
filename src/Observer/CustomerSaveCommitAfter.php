@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Infrangible\CustomerEvents\Observer;
 
-use FeWeDev\Base\Variables;
 use Infrangible\CustomerEvents\Model\Collector;
 use Magento\Customer\Model\Customer;
 use Magento\Framework\Event\Observer;
@@ -23,9 +22,8 @@ class CustomerSaveCommitAfter implements ObserverInterface
 {
     /**
      * @param Collector $collector
-     * @param Variables $variables
      */
-    public function __construct(protected Collector $collector, protected Variables $variables)
+    public function __construct(protected Collector $collector)
     {
     }
 
@@ -40,16 +38,8 @@ class CustomerSaveCommitAfter implements ObserverInterface
     {
         $customer = $observer->getData('customer');
 
-        if (! $customer instanceof Customer) {
-            return;
-        }
-
-        $customerId = $this->variables->intValue($customer->getId());
-
-        if ($customer->isObjectNew()) {
-            $this->collector->addCreated($customerId);
-        } else {
-            $this->collector->addUpdated($customerId);
+        if ($customer instanceof Customer) {
+            $this->collector->addSaved($customer);
         }
     }
 }

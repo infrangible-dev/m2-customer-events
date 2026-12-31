@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Infrangible\CustomerEvents\Test\Unit\Model;
 
-use Exception;
 use Infrangible\CustomerEvents\Model\Collector;
 use Magento\Customer\Api\CustomerRepositoryInterface;
 use Magento\Customer\Api\Data\CustomerInterface;
@@ -37,7 +36,6 @@ class CollectorTest extends TestCase
      * Every customer has one event at the end of the request.
      *
      * @return void
-     * @throws Exception
      */
     public function testOneEventPerCustomer(): void
     {
@@ -67,7 +65,6 @@ class CollectorTest extends TestCase
      * Without a request, the event is dispatched immediately.
      *
      * @return void
-     * @throws Exception
      */
     public function testWithoutRequest(): void
     {
@@ -83,7 +80,6 @@ class CollectorTest extends TestCase
      * An error of an observer does not stop the events of the other customers.
      *
      * @return void
-     * @throws Exception
      */
     public function testError(): void
     {
@@ -104,7 +100,6 @@ class CollectorTest extends TestCase
      * An observer that saves the customer again causes no further event.
      *
      * @return void
-     * @throws Exception
      */
     public function testSaveInObserver(): void
     {
@@ -142,7 +137,6 @@ class CollectorTest extends TestCase
      * @param ManagerInterface $eventManager
      *
      * @return Collector
-     * @throws Exception
      */
     private function createCollector(ManagerInterface $eventManager): Collector
     {
